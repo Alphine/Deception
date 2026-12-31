@@ -1,0 +1,10 @@
+[package]
+name = "d2-decoy"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time", "sync"] }
+serde_json = "1"
+sha2 = "0.10"

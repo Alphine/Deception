@@ -1,0 +1,21 @@
+[Unit]
+Description=D2 pembantu nftables
+After=nftables.service d2-daemon.service
+
+[Service]
+# Root tetapi hanya CAP_NET_ADMIN. Skrip harus milik root.
+User=root
+# D2_NEVER_BLOCK=ip-admin,ip-pemantau,ip-gateway
+EnvironmentFile=/etc/d2/nft.env
+ExecStart=/usr/bin/python3 /usr/local/lib/d2/d2nft.py
+Restart=always
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

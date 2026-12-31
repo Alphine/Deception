@@ -1,0 +1,17 @@
+services:
+  decoy:
+    build: { context: .., dockerfile: deploy/decoy.Dockerfile }
+    network_mode: none          # R9: tidak ada jalur keluar; hanya unix socket
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    restart: unless-stopped
+    environment:
+      D2_SEED: ${D2_SEED:?jalankan deploy/init.sh}
+    volumes:
+      - /run/d2:/run/d2
+      - /var/log/d2:/var/log/d2

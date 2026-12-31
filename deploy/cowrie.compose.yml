@@ -1,0 +1,23 @@
+# PERINGATAN: pindahkan SSH asli dulu dan pastikan bisa masuk lewat port baru
+# SEBELUM menjalankan ini, atau Anda bisa terkunci dari server.
+# Pasang juga deploy/cowrie-egress.nft. Belum diuji di server sungguhan.
+services:
+  cowrie:
+    image: cowrie/cowrie:latest   # ganti dengan digest yang sudah Anda periksa
+    ports: ["22:2222"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    restart: unless-stopped
+    environment:
+      COWRIE_OUTPUT_JSONLOG_LOGFILE: /d2log/cowrie.jsonl
+    volumes:
+      - /var/log/d2/cowrie:/d2log
+    networks: [cowrie]
+
+networks:
+  cowrie:
+    driver_opts:
+      com.docker.network.bridge.name: d2cowrie

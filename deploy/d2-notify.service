@@ -1,0 +1,21 @@
+[Unit]
+Description=D2 notifikasi dan detak jantung
+After=d2-daemon.service
+
+[Service]
+User=d2
+Group=d2
+# Berisi D2_TG_TOKEN, D2_TG_CHAT, D2_HEARTBEAT_URL. Mode 0600, milik root.
+EnvironmentFile=/etc/d2/notify.env
+ExecStart=/usr/bin/python3 /usr/local/lib/d2/notify.py
+Restart=always
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/d2
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

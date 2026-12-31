@@ -1,0 +1,11 @@
+# R9: kontainer Cowrie boleh menjawab koneksi masuk, tidak boleh memulai koneksi.
+table inet d2_cowrie {
+    chain forward {
+        type filter hook forward priority -10; policy accept;
+        iifname "d2cowrie" ct state new drop
+    }
+    chain input {
+        type filter hook input priority -10; policy accept;
+        iifname "d2cowrie" ct state new drop
+    }
+}

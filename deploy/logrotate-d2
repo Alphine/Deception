@@ -1,0 +1,12 @@
+# Salin ke /etc/logrotate.d/d2 (R15). Log umpan diputar sendiri oleh umpan.
+/var/log/d2/access.jsonl {
+    daily
+    maxsize 50M
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    postrotate
+        nginx -s reopen
+    endscript
+}

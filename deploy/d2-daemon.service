@@ -1,0 +1,25 @@
+[Unit]
+Description=D2 daemon
+After=network.target
+
+[Service]
+User=d2
+Group=d2
+ExecStart=/usr/local/bin/d2-daemon
+Environment=D2_MODE=observe
+Environment=D2_LOGS=/var/log/d2/access.jsonl,/var/log/d2/decoy.jsonl,/var/log/d2/cowrie/cowrie.jsonl
+EnvironmentFile=-/etc/d2/daemon.env
+RuntimeDirectory=d2-admin
+RuntimeDirectoryMode=0700
+Environment=D2_SOCKET=/run/d2-admin/admin.sock
+StateDirectory=d2
+Restart=always
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

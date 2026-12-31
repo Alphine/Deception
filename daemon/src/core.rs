@@ -147,6 +147,8 @@ pub struct Event {
 }
 
 const MAX_PENDING: usize = 1000;
+/// Cadangan untuk canary dan blokir, agar banjir kejadian ringan tidak menggesernya.
+const MAX_PENDING_URGENT: usize = 2000;
 
 #[derive(Serialize)]
 pub struct Explain {
@@ -194,7 +196,12 @@ impl Table {
         s.flagged |= suspicious;
         let rose = e.level as u8 > s.level as u8;
         s.level = e.level;
-        if (rose || canary || suspicious) && self.events.len() < MAX_PENDING {
+        let room = if canary || suspicious || (rose && e.level == Level::Block) {
+            MAX_PENDING_URGENT
+        } else {
+            MAX_PENDING
+        };
+        if (rose || canary || suspicious) && self.events.len() < room {
             self.events.push(Event {
                 ts: now,
                 session: e.id,
@@ -282,7 +289,7 @@ impl Table {
         d.offenses += 1;
         let until = d.until;
         self.drops_changed = true;
-        if self.events.len() < MAX_PENDING {
+        if self.events.len() < MAX_PENDING_URGENT {
             let e = self.explain(id, &ip, now);
             self.events.push(Event {
                 ts: until, session: e.id, kind: "drop", level: e.level, score: e.score,
@@ -507,6 +514,16 @@ mod tests {
         assert_eq!(t.drops().len(), 1);
         t.forget("9.9.9.9-a");
         assert!(t.drops().is_empty());
+    }
+
+    #[test]
+    fn flood_of_minor_events_does_not_hide_a_canary() {
+        let mut t = Table::new(5000, vec![], Params::default());
+        for i in 0..3000 {
+            t.signal(&format!("{i}-a"), Signal::Scanner, 1);
+        }
+        t.signal("late-a", Signal::Canary, 2);
+        assert!(t.take_events().iter().any(|e| e.kind == "canary"));
     }
 
     #[test]

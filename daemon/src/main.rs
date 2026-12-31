@@ -109,8 +109,15 @@ fn ingest(table: &mut Table, raw: &str, t: u64) {
 async fn tail(app: Shared, path: String) {
     let mut pos = tokio::fs::metadata(&path).await.map_or(0, |m| m.len());
     let mut rest: Vec<u8> = Vec::new();
+    let mut behind = false;
     loop {
-        tokio::time::sleep(Duration::from_millis(500)).await;
+        // Selama masih tertinggal, lanjut membaca tanpa jeda.
+        if behind {
+            tokio::task::yield_now().await;
+        } else {
+            tokio::time::sleep(Duration::from_millis(500)).await;
+        }
+        behind = false;
         let Ok(mut f) = tokio::fs::File::open(&path).await else { continue };
         let len = f.metadata().await.map_or(0, |m| m.len());
         if len < pos {
@@ -125,6 +132,7 @@ async fn tail(app: Shared, path: String) {
             continue;
         }
         pos += chunk.len() as u64;
+        behind = chunk.len() == 1 << 20;
         rest.extend(chunk);
         let Some(end) = rest.iter().rposition(|b| *b == b'\n') else {
             if rest.len() > 1 << 16 {

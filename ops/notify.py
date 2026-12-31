@@ -18,9 +18,14 @@ NOTIFY_LEVELS = {"divert", "block"}
 
 def new_events(db, last):
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    rows = con.execute("SELECT id, data FROM events WHERE id > ? ORDER BY id LIMIT 500", (last,)).fetchall()
+    # Saring di database: kejadian ringan tidak boleh mengantre di depan canary.
+    top = con.execute("SELECT MAX(id) FROM events").fetchone()[0] or 0
+    rows = con.execute(
+        "SELECT data FROM events WHERE id > ? AND id <= ? AND (kind != 'level' "
+        "OR json_extract(data, '$.level') IN ('divert', 'block')) ORDER BY id LIMIT 5000",
+        (last, top)).fetchall()
     con.close()
-    return (rows[-1][0] if rows else last), [json.loads(r[1]) for r in rows]
+    return max(last, top), [json.loads(r[0]) for r in rows]
 
 
 def messages(events):
